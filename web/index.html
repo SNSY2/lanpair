@@ -3,7 +3,7 @@
 <head>
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
- <meta name="theme-color" content="#f3f6fc">
+ <meta name="theme-color" content="#f1f5fb">
  <link rel="icon" href="/icon.svg">
  <link rel="stylesheet" href="/style.css">
  <script defer src="/app.js"></script>
@@ -11,126 +11,212 @@
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" id="icons" aria-hidden="true">
- <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></symbol>
- <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4m0 3h.01"/></symbol>
- <symbol id="send-icon" viewBox="0 0 24 24"><path d="M21.5 2.5 2 10.8l8.3 2.9L13.2 22l8.3-19.5ZM10.3 13.7 21 3"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5 9.5 17 19 7.5"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.4 2.5c-1 .6-1.6 1.2-1.6 2.3m0 3.2h.01"/></symbol>
+ <symbol id="send-icon" viewBox="0 0 24 24"><path d="M21 3 3 10.6l7.8 2.8L13.6 21 21 3Zm-10.2 10.4L20.5 3.5"/></symbol>
  <symbol id="clip" viewBox="0 0 24 24"><path d="m20 11-8.7 8.7A5.8 5.8 0 0 1 3 11.6L12.2 2.4a4 4 0 1 1 5.7 5.7L8.8 17.2A2.1 2.1 0 0 1 5.9 14l8.6-8.5"/></symbol>
- <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
- <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 10a9.1 9.1 0 1 1 1 7M3 4v6h6"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m15.6 15.6 5.4 5.4"/></symbol>
+ <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3.5 10.5a8.6 8.6 0 1 1 1.4 6.7M3.5 4.5v6h6"/></symbol>
  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
- <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
- <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M8 13h8m-8 4h5"/></symbol>
- <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></symbol>
- <symbol id="network" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5 12q7-6.5 14 0m-11 4q4-4 8 0m-4 4h.01"/></symbol>
- <symbol id="devices" viewBox="0 0 264 114">
-  <ellipse cx="53" cy="92" rx="46" ry="5" fill="#d6e4ff"/>
-  <ellipse cx="210" cy="92" rx="46" ry="5" fill="#d6e4ff"/>
-  <path d="M53 45C53 5 211 5 211 45" stroke="#91b4fe" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
-  <path d="M49 80h10l3 8h-16z" fill="#8eb3f5"/><rect x="35" y="87" width="37" height="5" rx="2.5" fill="#6493ea"/>
-  <rect x="12" y="33" width="84" height="51" rx="7" fill="#4077ec"/>
-  <rect x="16" y="37" width="76" height="43" rx="4" fill="#fff"/>
-  <rect x="20" y="41" width="68" height="35" rx="2" fill="#e5f0ff"/>
-  <path d="M20 72q18-26 36-10t32-9v23H20z" fill="#b1ceff"/>
-  <circle cx="70" cy="50" r="4" fill="#fff"/>
-  <rect x="174" y="42" width="72" height="46" rx="6" fill="#4077ec"/>
-  <rect x="178" y="46" width="64" height="38" rx="3" fill="#fff"/>
-  <path d="M182 50h56v30h-56z" fill="#e5f0ff"/>
-  <path d="M182 74q20-23 30-10t26-5v21h-56z" fill="#b1ceff"/>
-  <path d="M164 85h92q0 8-10 8h-72q-10 0-10-8Z" fill="#6798f5"/>
-  <path d="M201 85h18v3h-18z" fill="#fff"/>
-  <circle cx="135" cy="42" r="20" fill="#cfe0ff"/>
-  <circle cx="135" cy="40" r="18" fill="#2059e8"/>
-  <path d="M126 36h17l-5-5m6 13h-17l5 5" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" stroke="white" fill="none"/>
- </symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3.5v11.5m-4.5-4.5L12 15l4.5-4.5M4.5 16v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></symbol>
+ <symbol id="upload-tray" viewBox="0 0 24 24"><path d="M12 15V4.5m-4.5 4.5L12 4.5 16.5 9M4.5 15.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></symbol>
+ <symbol id="file" viewBox="0 0 24 24"><path d="M14 2.5H6.5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8l-5.5-5.5Zm0 0V8h5.5M8.5 13h7m-7 4h4.5"/></symbol>
+ <symbol id="image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="9" cy="9.5" r="1.5"/><path d="m20.5 15.5-4.5-4.5-6.5 6.5m-1.5-1.5-1.8-1.8-2.7 2.8"/></symbol>
+ <symbol id="archive" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="4.5" rx="1.5"/><path d="M5 8.5v9.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5M10 12.5h4"/></symbol>
+ <symbol id="monitor" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13.5" rx="2"/><path d="M8.5 20.5h7M12 17.5v3"/></symbol>
+ <symbol id="network" viewBox="0 0 24 24"><path d="M2.5 8.5q9.5-8 19 0M5.5 12.5q6.5-5.5 13 0m-9.5 4q3-3 6 0m-3 3.5h.01"/></symbol>
+ <symbol id="chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+ <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4L11 6.5M14 10a4.5 4.5 0 0 0-6.4 0L5 12.6a4.5 4.5 0 0 0 6.4 6.4L13 17.5"/></symbol>
 </svg>
-<header>
- <div class="logo"><img src="/icon.svg" alt="" width="36" height="36"><h1>局域网互传</h1></div>
- <div class="top"><span id="status" role="status">正在连接</span><button class="icon" title="使用帮助" aria-label="使用帮助" id="showHelp"><svg><use href="#help"/></svg></button></div>
-</header>
-<main>
- <div id="boot">正在打开传输页面…</div>
- <section id="login" hidden>
-  <svg class="scene" aria-hidden="true"><use href="#devices"/></svg>
-  <h2>连接另一台电脑</h2>
-  <p>输入主机页面上显示的 6 位配对码</p>
-  <form id="pair">
-   <input id="pin" class="mono" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="6 位配对码" placeholder="000 000" required>
-   <p id="loginError" role="alert"></p>
-   <button class="primary" id="join">配对并连接</button>
-  </form>
-  <span class="location"><svg><use href="#monitor"/></svg><span id="target"></span></span>
- </section>
- <div id="workspace" hidden>
-  <aside>
-   <div class="sideHead"><h2 id="sideTitle">连接设备</h2><span id="role"></span></div>
-   <svg class="scene" aria-hidden="true"><use href="#devices"/></svg>
-   <div id="waiting">
-    <div class="codeBox"><span>本机配对码</span><strong id="code" class="mono"></strong></div>
-    <p id="directions">在另一台电脑的浏览器打开下方地址，输入配对码。</p>
-    <div id="addresses"></div>
-    <button class="outline" id="find"><svg><use href="#search"/></svg>查找另一台电脑</button>
+
+<div class="shell">
+ <header class="topbar">
+  <div class="brand">
+   <img src="/icon.svg" alt="" width="30" height="30">
+   <h1>局域网互传</h1>
+  </div>
+  <div class="topActions">
+   <span id="status" class="statusPill" role="status">正在连接</span>
+   <button type="button" class="iconBtn" title="使用帮助" aria-label="使用帮助" id="showHelp"><svg><use href="#help"/></svg></button>
+  </div>
+ </header>
+
+ <main class="stage">
+  <div id="boot" class="bootState">
+   <span id="bootText">正在打开传输页面…</span>
+  </div>
+
+  <section id="login" class="loginCard" hidden>
+   <div class="loginHead">
+    <svg aria-hidden="true"><use href="#link"/></svg>
+    <h2>连接另一台电脑</h2>
    </div>
-   <div id="connected" hidden>
-    <div class="codeBox"><span id="peerState"></span><strong id="peer" class="mono"></strong></div>
-    <div class="usage"><div><span>临时文件</span><span id="size"></span></div><progress id="usage" max="8589934592" value="0"></progress></div>
-    <p id="note">退出主机程序或重新配对后，记录和临时文件会清空。请及时下载。</p>
-   </div>
-   <button id="reset" class="quiet"><svg><use href="#reset-icon"/></svg><span>更换配对码</span></button>
-  </aside>
-  <section class="panel">
-   <div class="panelHead"><h2>传输记录</h2><span id="count">0 条</span></div>
-   <div id="scroll">
-    <div id="empty">
-     <svg class="folder" viewBox="0 0 104 82" aria-hidden="true">
-      <path fill="#dbe7ff" d="M6 19a7 7 0 0 1 7-7h27l11 10h39a7 7 0 0 1 7 7v37H6z"/>
-      <rect x="29" y="20" width="48" height="50" rx="5" stroke="#83a9fb" stroke-width="2" fill="#fff" transform="rotate(8 53 46)"/>
-      <path d="M31 32h28M30 38h22" stroke="#a8c4ff" stroke-width="3" stroke-linecap="round"/>
-      <path d="M6 41a5 5 0 0 1 5-6h32l8 7h42a5 5 0 0 1 5 6l-4 22a7 7 0 0 1-7 6H17a7 7 0 0 1-7-6z" fill="#598dff"/>
-      <path d="M52 66V50m-7 7 7-7 7 7" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-     </svg>
-     <h3>拖放文件到这里</h3>
-     <p id="emptyText">也可以先发送文字或文件，配对后对方就能看到。</p>
-    </div>
-    <div id="feed" role="log" aria-label="传输记录" aria-live="polite"></div>
-   </div>
-   <div id="upload" hidden>
-    <div><span id="filename"></span><span id="percent"></span><button class="icon" id="cancel" title="取消发送" aria-label="取消发送"><svg><use href="#x"/></svg></button></div>
-    <progress id="progress" max="100" value="0"></progress>
-   </div>
-   <form id="composer">
-    <textarea id="message" aria-label="发送文字" placeholder="输入文字，或粘贴图片…" rows="2"></textarea>
-    <div class="actions">
-     <input type="file" id="files" hidden multiple>
-     <button type="button" id="choose" class="light"><svg><use href="#clip"/></svg>选择文件</button>
-     <span class="shortcut">Enter 发送 · Shift + Enter 换行</span>
-     <button id="send" class="primary" disabled><svg><use href="#send-icon"/></svg>发送</button>
-    </div>
+   <p class="loginSub">输入主机页面上显示的 6 位配对码</p>
+   <form id="pair">
+    <input id="pin" class="mono" inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="6 位配对码" placeholder="000 000" required>
+    <p id="loginError" class="errorMsg" role="alert"></p>
+    <button type="submit" class="btnPrimary" id="join">配对并连接</button>
    </form>
-   <div id="drop" hidden>松开发送文件</div>
+   <div class="loginHost">
+    <svg aria-hidden="true"><use href="#monitor"/></svg>
+    <span id="target" class="mono"></span>
+   </div>
   </section>
- </div>
- <footer><svg><use href="#network"/></svg>仅在局域网内传输<span>·</span>HTTP 未加密，请使用可信网络</footer>
-</main>
+
+  <div id="workspace" class="workspace" hidden>
+   <aside id="rail" class="rail">
+    <div class="railHead">
+     <div class="railTitleGroup">
+      <h2 id="sideTitle">连接设备</h2>
+      <span id="role" class="roleTag"></span>
+     </div>
+     <div class="railMobileSummary">
+      <span id="mobileSummary" class="mono"></span>
+      <button type="button" id="toggleSide" class="iconBtn railToggle" aria-expanded="true" aria-controls="railBody" aria-label="展开或收起连接信息" title="展开或收起连接信息">
+       <svg><use href="#chevron"/></svg>
+      </button>
+     </div>
+    </div>
+
+    <div id="railBody" class="railBody">
+     <div id="waiting" class="railSection">
+      <div class="infoCard codeCard">
+       <div class="cardLabelRow">
+        <span class="cardLabel">本机配对码</span>
+        <button type="button" id="copyCode" class="inlineAction" title="复制配对码" aria-label="复制配对码">
+         <svg><use href="#copy"/></svg><span>复制</span>
+        </button>
+       </div>
+       <strong id="code" class="mono codeDigits"></strong>
+      </div>
+
+      <div class="addressGroup">
+       <p id="directions" class="helperText">在另一台电脑的浏览器打开下方地址，输入配对码。</p>
+       <div id="addresses" class="addressList"></div>
+      </div>
+
+      <button type="button" class="btnOutline fullWidth" id="find"><svg><use href="#search"/></svg>查找另一台电脑</button>
+     </div>
+
+     <div id="connected" class="railSection" hidden>
+      <div class="infoCard peerCard">
+       <span id="peerState" class="cardLabel"></span>
+       <strong id="peer" class="mono peerValue"></strong>
+      </div>
+
+      <div class="usageBlock">
+       <div class="usageHeader">
+        <span>临时文件空间</span>
+        <span id="size" class="mono usageNum"></span>
+       </div>
+       <progress id="usage" max="8589934592" value="0"></progress>
+      </div>
+
+      <p id="note" class="helperText mutedNote">退出主机程序或重新配对后，记录和临时文件会清空，请及时下载保存。</p>
+     </div>
+
+     <div id="railFoot" class="railFoot">
+      <button type="button" id="reset" class="btnQuiet fullWidth"><svg><use href="#reset-icon"/></svg><span>更换配对码</span></button>
+     </div>
+    </div>
+   </aside>
+
+   <section class="panel" aria-label="传输工作区">
+    <div class="panelHead">
+     <div class="panelTitleGroup">
+      <h2>传输记录</h2>
+      <span id="count" class="countBadge mono">0 条</span>
+     </div>
+     <span class="panelHint">支持拖放文件与 Ctrl+V 粘贴截图</span>
+    </div>
+
+    <div id="scroll" class="feedScroll">
+     <div id="empty" class="emptyState">
+      <div class="emptyHead">
+       <svg class="emptySymbol" aria-hidden="true"><use href="#upload-tray"/></svg>
+       <h3>拖放文件到这里，或直接粘贴截图</h3>
+      </div>
+      <p id="emptyText">也可以先发送文字或文件，配对后对方就能看到。</p>
+      <button type="button" id="emptyChoose" class="btnOutline emptyAction"><svg><use href="#clip"/></svg>选择文件</button>
+     </div>
+     <div id="feed" class="feed" role="log" aria-label="传输记录" aria-live="polite"></div>
+    </div>
+
+    <div id="upload" class="uploadBar" hidden>
+     <div class="uploadTop">
+      <span id="filename" class="uploadName"></span>
+      <span id="queueInfo" class="uploadQueue mono" hidden></span>
+      <span id="percent" class="uploadPct mono"></span>
+      <button type="button" class="iconBtn small" id="cancel" title="取消发送" aria-label="取消发送"><svg><use href="#x"/></svg></button>
+     </div>
+     <progress id="progress" max="100" value="0"></progress>
+    </div>
+
+    <form id="composer" class="composerDock">
+     <div class="composerBox">
+      <textarea id="message" aria-label="发送文字" placeholder="输入文字，或直接 Ctrl+V 粘贴截图…" rows="1"></textarea>
+      <div class="composerActions">
+       <input type="file" id="files" hidden multiple>
+       <button type="button" id="choose" class="btnTonal"><svg><use href="#clip"/></svg><span>选择文件</span></button>
+       <span class="shortcut">Enter 发送 · Shift + Enter 换行</span>
+       <button type="submit" id="send" class="btnPrimary" disabled><svg><use href="#send-icon"/></svg><span>发送</span></button>
+      </div>
+     </div>
+    </form>
+
+    <div id="drop" class="dropOverlay" hidden>
+     <div class="dropCard">
+      <svg aria-hidden="true"><use href="#upload-tray"/></svg>
+      <strong>松开发送文件</strong>
+      <span>支持多文件批量传输</span>
+     </div>
+    </div>
+   </section>
+  </div>
+ </main>
+
+ <footer class="footbar">
+  <svg aria-hidden="true"><use href="#network"/></svg>
+  <span>仅在局域网内传输</span>
+  <span class="dot" aria-hidden="true">·</span>
+  <span>HTTP 未加密，请使用可信网络</span>
+ </footer>
+</div>
+
 <dialog id="finder">
- <div class="sideHead"><h2>加入另一台电脑</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
- <p>让另一台电脑也运行本程序，然后选择它显示的地址。</p>
- <div id="results"></div>
- <button id="refresh" class="quiet"><svg><use href="#reset-icon"/></svg>重新查找</button>
- <form id="manual">
+ <div class="dialogHead">
+  <h2>加入另一台电脑</h2>
+  <button type="button" class="iconBtn close" aria-label="关闭"><svg><use href="#x"/></svg></button>
+ </div>
+ <p class="helperText">让另一台电脑也运行本程序，然后选择下方发现的地址。</p>
+ <div id="results" class="resultsList"></div>
+ <button type="button" id="refresh" class="btnQuiet compact"><svg><use href="#reset-icon"/></svg>重新查找</button>
+ <form id="manual" class="manualForm">
   <label for="address">手动输入对方地址</label>
-  <div><input id="address" placeholder="192.168.1.8:8731" autocomplete="off" required><button class="primary">打开</button></div>
-  <p id="addrError" role="alert"></p>
+  <div class="manualRow">
+   <input id="address" class="mono" placeholder="192.168.1.8:8731" autocomplete="off" required>
+   <button type="submit" class="btnPrimary">打开</button>
+  </div>
+  <p id="addrError" class="errorMsg" role="alert"></p>
  </form>
 </dialog>
+
 <dialog id="helpBox">
- <div class="sideHead"><h2>使用帮助</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
- <h3>如何配对</h3>
- <p>两台电脑连到同一局域网。只在一台上打开程序时，另一台在浏览器中输入主机显示的网址和配对码。如果都运行了程序，在其中一台点击“查找另一台电脑”，选择对方的地址，再输入对方的配对码。</p>
- <h3>连不上时</h3>
- <p>核对地址和端口，检查 Windows 防火墙是否允许程序在专用网络通信。访客 Wi-Fi 可能会隔离设备。切换网络后请重启程序。</p>
- <h3>文件保存在哪里</h3>
- <p>点“下载”保存到浏览器的下载位置。主机临时保存本次会话的内容，最多 500 条记录、共 8 GB 文件。重新配对或关闭主机程序会清空临时内容，已下载的副本会保留。</p>
+ <div class="dialogHead">
+  <h2>使用帮助</h2>
+  <button type="button" class="iconBtn close" aria-label="关闭"><svg><use href="#x"/></svg></button>
+ </div>
+ <div class="helpContent">
+  <h3>如何配对</h3>
+  <p>两台电脑连到同一局域网。只在一台上打开程序时，另一台在浏览器中输入主机显示的网址和配对码。如果都运行了程序，在其中一台点击“查找另一台电脑”，选择对方的地址，再输入对方的配对码。</p>
+  <h3>连不上时</h3>
+  <p>核对地址和端口，检查 Windows 防火墙是否允许程序在专用网络通信。访客 Wi-Fi 可能会隔离设备。切换网络后请重启程序。</p>
+  <h3>文件保存在哪里</h3>
+  <p>点“下载”保存到浏览器的下载位置。主机临时保存本次会话的内容，最多 500 条记录、共 8 GB 文件。重新配对或关闭主机程序会清空临时内容，已下载的副本会保留。</p>
+ </div>
 </dialog>
-<div id="toast" role="status" hidden></div>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
