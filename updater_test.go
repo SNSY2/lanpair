@@ -33,7 +33,7 @@ func TestVersionComparison(t *testing.T) {
 
 func TestChecksumParsing(t *testing.T) {
 	sum := "3d69602031bee3f0a1d794b8ba50cee6e36089091c1802a497a8edbf6b447a97"
-	if got := parseChecksumText(sum+"  lanpair-windows-amd64.exe\n", releaseAssetName); got != sum {
+	if got := parseChecksumText(sum+"  "+releaseAssetName+"\n", releaseAssetName); got != sum {
 		t.Fatalf("parseChecksumText got %q, want %q", got, sum)
 	}
 	body := "更新说明\n\nSHA-256\n" + sum + "\n"
@@ -49,7 +49,7 @@ func TestChecksumParsing(t *testing.T) {
 }
 
 func TestUpdaterCheckApplyAndSwap(t *testing.T) {
-	newPayload := []byte("new-lanpair-binary-v1.4.0")
+	newPayload := []byte("new-huchuan-binary-v1.4.0")
 	sumBytes := sha256.Sum256(newPayload)
 	sumHex := hex.EncodeToString(sumBytes[:])
 
@@ -86,7 +86,7 @@ func TestUpdaterCheckApplyAndSwap(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	exePath := filepath.Join(dir, "lanpair-windows-amd64.exe")
+	exePath := filepath.Join(dir, "互传.exe")
 	if err := os.WriteFile(exePath, []byte("old-v1.3.0"), 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -154,7 +154,7 @@ func TestUpdaterRejectsBadSHA256(t *testing.T) {
 	defer srv.Close()
 
 	dir := t.TempDir()
-	exePath := filepath.Join(dir, "lanpair.exe")
+	exePath := filepath.Join(dir, "互传.exe")
 	if err := os.WriteFile(exePath, []byte("original"), 0755); err != nil {
 		t.Fatal(err)
 	}

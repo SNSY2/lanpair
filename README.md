@@ -1,4 +1,4 @@
-# 局域网互传
+# 互传
 
 两台电脑在同一局域网内互传文字、截图和文件。只需一台 Windows 电脑运行程序，另一台用浏览器即可加入。两台 Windows 电脑也可以运行同一份程序并查找对方。
 
@@ -19,7 +19,7 @@
 ```powershell
 go test ./...
 go vet ./...
-go build -trimpath -buildvcs=false -ldflags "-s -w" -o 局域网互传.exe .
+go build -trimpath -buildvcs=false -ldflags "-s -w" -o 互传.exe .
 ```
 
 发布版带图标和版本资源。如需从 resources 下的源文件重建该资源，请在构建前使用 MinGW-w64 的 GNU windres。

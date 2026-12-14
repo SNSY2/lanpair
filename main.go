@@ -107,6 +107,11 @@ func openURL(address string) {
 	run.Call(0, 0, uintptr(unsafe.Pointer(url)), 0, 0, 1)
 }
 
+func setConsoleTitle(title string) {
+	t, _ := syscall.UTF16PtrFromString(title)
+	syscall.NewLazyDLL("kernel32.dll").NewProc("SetConsoleTitleW").Call(uintptr(unsafe.Pointer(t)))
+}
+
 func run() error {
 	cleanupOldExecutable()
 	local := flag.Bool("local", false, "listen only on loopback for testing")
@@ -165,8 +170,9 @@ func run() error {
 	})
 	go s.updater.check(false)
 
+	setConsoleTitle("互传 v" + appVersion)
 	owner := fmt.Sprintf("http://127.0.0.1:%d/#%s", port, s.secret)
-	fmt.Printf("\n  局域网互传 v%s    |    保持此窗口开启，关闭窗口即结束传输。\n \n", appVersion)
+	fmt.Printf("\n  互传 v%s    |    保持此窗口开启，关闭窗口即结束传输。\n \n", appVersion)
 	fmt.Println("  本机管理页（仅供本机打开）")
 	fmt.Println("  " + owner)
 	fmt.Println("\n  另一台电脑请访问以下地址，输入管理页上的 6 位配对码。")
@@ -189,7 +195,7 @@ func run() error {
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Println("无法启动局域网互传，按回车键退出。", err)
+		fmt.Println("无法启动互传，按回车键退出。", err)
 		fmt.Scanln()
 	}
 }

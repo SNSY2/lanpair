@@ -21,11 +21,11 @@ import (
 )
 
 const (
-	appVersion       = "1.3.0"
+	appVersion       = "1.3.1"
 	releaseRepo      = "SNSY2/lanpair"
 	releaseAPIURL    = "https://api.github.com/repos/" + releaseRepo + "/releases/latest"
 	releasePageURL   = "https://github.com/" + releaseRepo + "/releases/latest"
-	releaseAssetName = "lanpair-windows-amd64.exe"
+	releaseAssetName = "huchuan-windows-amd64.exe"
 	checksumAsset    = "checksums.txt"
 	maxReleaseBytes  = 64 << 20
 )
@@ -240,7 +240,7 @@ func (u *updater) fetchChecksum(ctx context.Context, checksumURL string) (string
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("User-Agent", "LanPair/"+u.current)
+	req.Header.Set("User-Agent", "HuChuan/"+u.current)
 	resp, err := u.client.Do(req)
 	if err != nil {
 		return "", err
@@ -266,7 +266,7 @@ func (u *updater) fetchLatestViaAPI(ctx context.Context) (*githubRelease, int, e
 		return nil, 0, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	req.Header.Set("User-Agent", "LanPair/"+u.current)
+	req.Header.Set("User-Agent", "HuChuan/"+u.current)
 	resp, err := u.client.Do(req)
 	if err != nil {
 		return nil, 0, err
@@ -294,7 +294,7 @@ func (u *updater) fetchLatestViaRedirect(ctx context.Context) (*githubRelease, e
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "LanPair/"+u.current)
+	req.Header.Set("User-Agent", "HuChuan/"+u.current)
 	resp, err := noRedirect.Do(req)
 	if err != nil {
 		return nil, err
@@ -526,7 +526,7 @@ func (u *updater) runApply(binURL, expectedSum string, expectedSize int64) {
 		u.setApplyError("无法创建下载请求")
 		return
 	}
-	req.Header.Set("User-Agent", "LanPair/"+u.current)
+	req.Header.Set("User-Agent", "HuChuan/"+u.current)
 	resp, err := u.client.Do(req)
 	if err != nil {
 		u.setApplyError("下载更新失败，请检查网络或代理后重试")
