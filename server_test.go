@@ -249,3 +249,20 @@ func TestGuestLeavePreservesHostItemsAndRotatesCode(t *testing.T) {
 		t.Fatalf("guest should be able to pair again with rotated code, got %#v", v)
 	}
 }
+
+func TestUpdateEndpointsHostOnly(t *testing.T) {
+	s, a, b := setup(t)
+	s.updater = newUpdater("1.3.0", nil)
+	host := a.state()
+	if host.Update == nil || host.Update.Current != "1.3.0" {
+		t.Fatalf("host state missing update info: %#v", host.Update)
+	}
+	b.post("/api/join", host.Code, 200)
+	guest := b.state()
+	if guest.Update != nil {
+		t.Fatalf("guest state must not expose update info: %#v", guest.Update)
+	}
+	b.post("/api/update/check", "", 403)
+	b.post("/api/update/apply", "", 403)
+	a.post("/api/update/apply", "", 409)
+}

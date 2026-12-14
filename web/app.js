@@ -19,6 +19,7 @@ const icon = name => {
 let epoch = '', role = '', cursor = 0, addresses = [], rawCode = '';
 let timer, notification, pending, xhr, dragTimer, userToggledRail = false, lastWaiting = null, syncSeq = 0;
 let queue = [], uploadTotal = 0, uploadDone = 0;
+let updateData = null, isRestarting = false, peerConnected = false;
 
 function toast(text) {
   $('toast').textContent = text;
@@ -165,6 +166,67 @@ function resizeComposer() {
   ta.style.height = '0';
   ta.style.height = Math.min(150, Math.max(44, ta.scrollHeight)) + 'px';
 }
+function renderUpdate(u) {
+  updateData = u || null;
+  if (!u || role !== 'host') {
+    $('updateBadge').hidden = true;
+    $('aboutBar').hidden = true;
+    return;
+  }
+  $('aboutBar').hidden = false;
+  $('appVer').textContent = 'v' + u.current;
+  $('verCur').textContent = 'v' + u.current;
+  $('verNew').textContent = u.latest ? 'v' + u.latest : 'v' + u.current;
+  $('manualDownload').href = u.releaseUrl || 'https://github.com/SNSY2/lanpair/releases/latest';
+
+  const st = u.state || 'idle';
+  if (st === 'restarting') {
+    isRestarting = true;
+    statusText('正在重启', 'on');
+  }
+
+  const badgeVisible = st === 'available' || st === 'downloading' || st === 'restarting';
+  $('updateBadge').hidden = !badgeVisible;
+  if (st === 'available') $('updateBadgeText').textContent = 'v' + u.latest + ' 可更新';
+  else if (st === 'downloading') $('updateBadgeText').textContent = '正在更新 ' + (u.progress || 0) + '%';
+  else if (st === 'restarting') $('updateBadgeText').textContent = '正在重启…';
+
+  $('checkUpdate').disabled = st === 'checking' || st === 'downloading' || st === 'restarting';
+  $('checkUpdate').textContent = st === 'checking' ? '检查中…' : '检查更新';
+
+  const statusEl = $('aboutStatus');
+  statusEl.classList.toggle('err', st === 'error');
+  if (st === 'latest') statusEl.textContent = '已是最新版本';
+  else if (st === 'available') statusEl.textContent = '发现新版本 v' + u.latest;
+  else if (st === 'downloading') statusEl.textContent = '正在下载更新 ' + (u.progress || 0) + '%';
+  else if (st === 'restarting') statusEl.textContent = '升级完成，正在重启…';
+  else if (st === 'error') statusEl.textContent = u.error || '检查更新失败';
+  else statusEl.textContent = '';
+
+  $('updateNotes').textContent = u.notes || '';
+  $('updateNotes').hidden = !u.notes;
+  $('updateWarn').hidden = !(cursor > 0 || peerConnected);
+
+  const inProgress = st === 'downloading' || st === 'restarting';
+  $('updateProgWrap').hidden = !inProgress;
+  if (inProgress) {
+    $('updateProgress').value = st === 'restarting' ? 100 : (u.progress || 0);
+    $('updatePct').textContent = (st === 'restarting' ? 100 : (u.progress || 0)) + '%';
+    $('updateProgLabel').textContent = st === 'restarting'
+      ? '升级完成，正在自动重启新版程序…（新页面将自动打开）'
+      : '正在下载并校验安装包…';
+  }
+  $('updateError').textContent = st === 'error' ? (u.error || '更新失败') : '';
+  const btn = $('applyUpdate');
+  btn.disabled = st !== 'available' && !(st === 'error' && u.latest);
+  btn.querySelector('span').textContent = st === 'downloading'
+    ? '下载中…'
+    : st === 'restarting'
+      ? '正在重启…'
+      : st === 'error'
+        ? '重试升级'
+        : '立即升级并重启';
+}
 function clearLocal() {
   epoch = '';
   role = '';
@@ -172,6 +234,7 @@ function clearLocal() {
   rawCode = '';
   lastWaiting = null;
   userToggledRail = false;
+  peerConnected = false;
   queue.length = 0;
   uploadTotal = 0;
   uploadDone = 0;
@@ -183,6 +246,8 @@ function clearLocal() {
   $('count').textContent = '0 条';
   $('empty').hidden = false;
   $('finder').close();
+  $('updateBox').close();
+  renderUpdate(null);
 }
 function login(message = '') {
   syncSeq++;
@@ -206,6 +271,7 @@ function render(v) {
   epoch = v.epoch;
   const host = role === 'host';
   const waiting = host && !v.peer;
+  peerConnected = !waiting;
   $('boot').hidden = $('login').hidden = true;
   $('workspace').hidden = false;
   $('role').textContent = host ? '主机' : '加入方';
@@ -251,14 +317,16 @@ function render(v) {
       ? '也可以先发送文字或文件，配对后对方就能立即看到。'
       : '请先联网并重启程序。重启后，当前记录会清空。';
 
-  if (!v.items?.length) return;
-  const list = $('scroll');
-  const follow = fresh || list.scrollHeight - list.scrollTop - list.clientHeight < 80 || v.items.at(-1).from === role;
-  for (const item of v.items) appendEntry(item);
-  cursor = v.offset + v.items.length;
-  $('empty').hidden = true;
-  $('count').textContent = cursor + ' 条';
-  if (follow) list.scrollTop = list.scrollHeight;
+  if (v.items?.length) {
+    const list = $('scroll');
+    const follow = fresh || list.scrollHeight - list.scrollTop - list.clientHeight < 80 || v.items.at(-1).from === role;
+    for (const item of v.items) appendEntry(item);
+    cursor = v.offset + v.items.length;
+    $('empty').hidden = true;
+    $('count').textContent = cursor + ' 条';
+    if (follow) list.scrollTop = list.scrollHeight;
+  }
+  renderUpdate(v.update);
 }
 async function sync() {
   if (pending) await pending;
@@ -269,6 +337,11 @@ async function sync() {
     if (mySeq === syncSeq) render(v);
   }).catch(err => {
     if (mySeq !== syncSeq) return;
+    if (isRestarting) {
+      statusText('已升级重启', 'on');
+      $('updateProgLabel').textContent = '新版本已启动，请切换到新打开的浏览器标签页，当前页面可直接关闭。';
+      return;
+    }
     if (err.status === 401) login(epoch ? '上次连接已结束，请输入新的配对码' : '');
     else {
       statusText('正在重连', 'off');
@@ -276,7 +349,10 @@ async function sync() {
     }
   }).finally(() => {
     pending = null;
-    if (mySeq === syncSeq && $('login').hidden) timer = setTimeout(sync, document.hidden ? 3500 : 1000);
+    if (mySeq === syncSeq && $('login').hidden && !isRestarting) {
+      const fast = updateData && (updateData.state === 'downloading' || updateData.state === 'restarting');
+      timer = setTimeout(sync, fast ? 400 : (document.hidden ? 3500 : 1000));
+    }
   });
   return pending;
 }
@@ -517,6 +593,43 @@ $('find').onclick = () => {
 };
 $('refresh').onclick = findPeers;
 $('showHelp').onclick = () => $('helpBox').showModal();
+$('updateBadge').onclick = () => $('updateBox').showModal();
+$('checkUpdate').onclick = async () => {
+  $('checkUpdate').disabled = true;
+  $('checkUpdate').textContent = '检查中…';
+  $('aboutStatus').textContent = '';
+  try {
+    const info = await api('update/check', '');
+    renderUpdate(info);
+    if (info?.state === 'available') {
+      $('helpBox').close();
+      $('updateBox').showModal();
+    } else if (info?.state === 'latest') {
+      toast('当前已是最新版本 v' + info.current);
+    }
+  } catch (err) {
+    $('aboutStatus').className = 'aboutStatus err';
+    $('aboutStatus').textContent = err.message;
+  } finally {
+    if (updateData) renderUpdate(updateData);
+    else {
+      $('checkUpdate').disabled = false;
+      $('checkUpdate').textContent = '检查更新';
+    }
+  }
+};
+$('applyUpdate').onclick = async () => {
+  if ((cursor > 0 || peerConnected) && !confirm('升级会重启主机程序并清空当前记录和临时文件，已下载的副本会保留。确定现在升级吗？')) return;
+  $('applyUpdate').disabled = true;
+  try {
+    const info = await api('update/apply', '');
+    renderUpdate(info);
+    sync();
+  } catch (err) {
+    $('updateError').textContent = err.message;
+    $('applyUpdate').disabled = false;
+  }
+};
 document.querySelectorAll('.close').forEach(b => { b.onclick = () => b.closest('dialog').close(); });
 document.querySelectorAll('dialog').forEach(d => {
   d.addEventListener('click', e => {

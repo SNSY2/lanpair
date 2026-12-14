@@ -29,6 +29,7 @@
  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
  <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4L11 6.5M14 10a4.5 4.5 0 0 0-6.4 0L5 12.6a4.5 4.5 0 0 0 6.4 6.4L13 17.5"/></symbol>
  <symbol id="logout" viewBox="0 0 24 24"><path d="M9.5 4.5h-3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3M15.5 16.5 20 12l-4.5-4.5M20 12H9.5"/></symbol>
+ <symbol id="arrow-up" viewBox="0 0 24 24"><path d="M12 19V5m-5.5 5.5L12 5l5.5 5.5"/></symbol>
 </svg>
 
 <div class="shell">
@@ -38,6 +39,7 @@
    <h1>局域网互传</h1>
   </div>
   <div class="topActions">
+   <button type="button" id="updateBadge" class="updatePill" hidden><svg><use href="#arrow-up"/></svg><span id="updateBadgeText"></span></button>
    <span id="status" class="statusPill" role="status">正在连接</span>
    <button type="button" class="iconBtn" title="使用帮助" aria-label="使用帮助" id="showHelp"><svg><use href="#help"/></svg></button>
   </div>
@@ -226,6 +228,36 @@
   <p>核对地址和端口，检查 Windows 防火墙是否允许程序在专用网络通信。访客 Wi-Fi 可能会隔离设备。切换网络后请重启程序。</p>
   <h3>文件保存在哪里</h3>
   <p>点“下载”保存到浏览器的下载位置。主机临时保存本次会话的内容，最多 500 条记录、共 8 GB 文件。重新配对或关闭主机程序会清空临时内容，已下载的副本会保留。</p>
+ </div>
+ <div id="aboutBar" class="aboutBar" hidden>
+  <div class="aboutMeta">
+   <span class="aboutVer">当前版本 <strong id="appVer" class="mono"></strong></span>
+   <span id="aboutStatus" class="aboutStatus"></span>
+  </div>
+  <button type="button" id="checkUpdate" class="btnOutline compact">检查更新</button>
+ </div>
+</dialog>
+
+<dialog id="updateBox">
+ <div class="dialogHead">
+  <h2>软件更新</h2>
+  <button type="button" class="iconBtn close" aria-label="关闭"><svg><use href="#x"/></svg></button>
+ </div>
+ <div class="versionCompare">
+  <div class="verCell"><span>当前版本</span><strong id="verCur" class="mono"></strong></div>
+  <span class="verArrow" aria-hidden="true">→</span>
+  <div class="verCell latest"><span>最新版本</span><strong id="verNew" class="mono"></strong></div>
+ </div>
+ <pre id="updateNotes" class="updateNotes" hidden></pre>
+ <p id="updateWarn" class="updateWarn" hidden>升级会重启主机程序并清空当前传输记录和临时文件，请先下载需要保存的文件。</p>
+ <div id="updateProgWrap" class="updateProg" hidden>
+  <div class="usageHeader"><span id="updateProgLabel">正在下载并校验安装包…</span><span id="updatePct" class="mono usageNum">0%</span></div>
+  <progress id="updateProgress" max="100" value="0"></progress>
+ </div>
+ <p id="updateError" class="errorMsg" role="alert"></p>
+ <div class="updateActions">
+  <a id="manualDownload" class="btnQuiet linkBtn" target="_blank" rel="noopener noreferrer">手动下载</a>
+  <button type="button" id="applyUpdate" class="btnPrimary"><svg><use href="#arrow-up"/></svg><span>立即升级并重启</span></button>
  </div>
 </dialog>
 

@@ -2,12 +2,15 @@ package main
 
 import (
 	"embed"
+	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"io/fs"
 	"net"
 	"net/http"
 	"net/netip"
+	"os"
 	"strings"
 	"syscall"
 	"time"
@@ -105,6 +108,7 @@ func openURL(address string) {
 }
 
 func run() error {
+	cleanupOldExecutable()
 	local := flag.Bool("local", false, "listen only on loopback for testing")
 	skip := flag.Bool("no-browser", false, "print the host URL without opening it")
 	flag.Parse()
@@ -132,9 +136,11 @@ func run() error {
 	}
 	s := newRoom(addresses)
 	s.names = names
+	var discoveryCloser io.Closer
 	if !*local && len(nets) > 0 {
 		closer, err := listenDiscovery(nets, port, s.available)
 		if err == nil {
+			discoveryCloser = closer
 			defer closer.Close()
 		} else {
 			fmt.Println("设备发现不可用，仍可通过地址连接。")
@@ -142,8 +148,25 @@ func run() error {
 		s.find = func() []string { return discover(nets) }
 	}
 
+	var srv http.Server
+	s.updater = newUpdater(appVersion, func(exePath string) error {
+		s.mu.Lock()
+		s.clear()
+		s.mu.Unlock()
+		if discoveryCloser != nil {
+			discoveryCloser.Close()
+		}
+		srv.Close()
+		if err := launchUpdatedExecutable(exePath); err != nil {
+			return err
+		}
+		os.Exit(0)
+		return nil
+	})
+	go s.updater.check(false)
+
 	owner := fmt.Sprintf("http://127.0.0.1:%d/#%s", port, s.secret)
-	fmt.Println("\n  局域网互传    |    保持此窗口开启，关闭窗口即结束传输。\n ")
+	fmt.Printf("\n  局域网互传 v%s    |    保持此窗口开启，关闭窗口即结束传输。\n \n", appVersion)
 	fmt.Println("  本机管理页（仅供本机打开）")
 	fmt.Println("  " + owner)
 	fmt.Println("\n  另一台电脑请访问以下地址，输入管理页上的 6 位配对码。")
@@ -154,11 +177,14 @@ func run() error {
 		fmt.Println("  未找到局域网地址。请连接 Wi-Fi 或网线后重新启动。")
 	}
 	fmt.Println("\n  文件先临时存放在本机，请在退出前下载要保留的文件。")
-	srv := http.Server{Handler: handler(s, nets, port), ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 6 * time.Hour, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
+	srv = http.Server{Handler: handler(s, nets, port), ReadHeaderTimeout: 8 * time.Second, ReadTimeout: 6 * time.Hour, IdleTimeout: 60 * time.Second, MaxHeaderBytes: 32 << 10}
 	if !*skip {
 		go openURL(owner)
 	}
-	return srv.Serve(ln)
+	if err := srv.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }
 
 func main() {

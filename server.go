@@ -44,6 +44,7 @@ type view struct {
 	Items     []entry           `json:"items"`
 	Offset    int               `json:"offset"`
 	Used      int64             `json:"used"`
+	Update    *updateInfo       `json:"update,omitempty"`
 }
 
 type room struct {
@@ -52,6 +53,7 @@ type room struct {
 	addresses                   []string
 	names                       map[string]string
 	find                        func() []string
+	updater                     *updater
 	code, epoch, guest, guestIP string
 	hostSeen, guestSeen         time.Time
 	failures                    int
@@ -170,6 +172,10 @@ func (s *room) state(r *http.Request, role, host string) view {
 		}
 		v.Peer = s.guestIP
 		v.Online = now.Sub(s.guestSeen) < 12*time.Second
+		if s.updater != nil {
+			info := s.updater.snapshot()
+			v.Update = &info
+		}
 	} else {
 		s.guestSeen = now
 		v.Peer = host
@@ -273,6 +279,28 @@ func (s *room) serve(w http.ResponseWriter, r *http.Request) {
 				found = s.find()
 			}
 			respond(w, found)
+			return
+		case "/api/update/check":
+			upd := s.updater
+			s.mu.Unlock()
+			if upd == nil {
+				http.Error(w, "当前环境不支持自动更新", 404)
+				return
+			}
+			respond(w, upd.check(true))
+			return
+		case "/api/update/apply":
+			upd := s.updater
+			s.mu.Unlock()
+			if upd == nil {
+				http.Error(w, "当前环境不支持自动更新", 404)
+				return
+			}
+			if err := upd.startApply(); err != nil {
+				http.Error(w, err.Error(), 409)
+				return
+			}
+			respond(w, upd.snapshot())
 			return
 		}
 	}

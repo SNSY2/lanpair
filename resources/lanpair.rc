@@ -1,8 +1,8 @@
 #pragma code_page(65001)
 1 ICON "resources/lanpair.ico"
 1 VERSIONINFO
-FILEVERSION 1,2,0,0
-PRODUCTVERSION 1,2,0,0
+FILEVERSION 1,3,0,0
+PRODUCTVERSION 1,3,0,0
 FILEOS 0x40004
 FILETYPE 1
 BEGIN
@@ -11,10 +11,10 @@ BEGIN
     BLOCK "080404B0"
     BEGIN
       VALUE "FileDescription", "局域网互传\0"
-      VALUE "FileVersion", "1.2.0\0"
+      VALUE "FileVersion", "1.3.0\0"
       VALUE "InternalName", "LanPair\0"
       VALUE "ProductName", "局域网互传\0"
-      VALUE "ProductVersion", "1.2.0\0"
+      VALUE "ProductVersion", "1.3.0\0"
     END
   END
   BLOCK "VarFileInfo"
