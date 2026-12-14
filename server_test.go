@@ -220,3 +220,32 @@ func TestResetCancelsStalledUpload(t *testing.T) {
 		t.Fatal("previous session interferes with new transfer")
 	}
 }
+
+func TestGuestLeavePreservesHostItemsAndRotatesCode(t *testing.T) {
+	s, a, b := setup(t)
+	host := a.state()
+	oldCode := host.Code
+	b.post("/api/join", oldCode, 200)
+	b.state()
+	b.post("/api/file?name=pkg.exe", "binary-data", 200)
+	a.post("/api/leave", "", 403)
+
+	_, h := b.request("POST", "/api/leave", "", 200)
+	if !strings.Contains(h.Get("Set-Cookie"), "Max-Age=0") && !strings.Contains(h.Get("Set-Cookie"), "Max-Age=-1") {
+		t.Fatalf("expected leave to expire cookie, got %q", h.Get("Set-Cookie"))
+	}
+	b.request("GET", "/api/state", "", 401)
+
+	after := a.state()
+	if after.Peer != "" || after.Code == "" || after.Code == oldCode || !s.available() {
+		t.Fatalf("host should return to waiting with rotated code, got %#v", after)
+	}
+	if len(after.Items) != 1 || after.Items[0].Name != "pkg.exe" {
+		t.Fatalf("host should keep received files after guest leaves, got %#v", after.Items)
+	}
+	b.post("/api/join", oldCode, 403)
+	b.post("/api/join", after.Code, 200)
+	if v := b.state(); v.Role != "guest" || !v.Online {
+		t.Fatalf("guest should be able to pair again with rotated code, got %#v", v)
+	}
+}

@@ -17,7 +17,7 @@ const icon = name => {
   return svg;
 };
 let epoch = '', role = '', cursor = 0, addresses = [], rawCode = '';
-let timer, notification, pending, xhr, dragTimer, userToggledRail = false, lastWaiting = null;
+let timer, notification, pending, xhr, dragTimer, userToggledRail = false, lastWaiting = null, syncSeq = 0;
 let queue = [], uploadTotal = 0, uploadDone = 0;
 
 function toast(text) {
@@ -185,11 +185,16 @@ function clearLocal() {
   $('finder').close();
 }
 function login(message = '') {
+  syncSeq++;
+  clearTimeout(timer);
   clearLocal();
   $('workspace').hidden = $('boot').hidden = true;
   $('login').hidden = false;
   $('loginError').textContent = message;
   $('target').textContent = location.host;
+  $('switchForm').hidden = true;
+  $('switchError').textContent = '';
+  $('switchAddr').value = '';
   $('pin').value = '';
   $('pin').focus();
   statusText('等待配对');
@@ -208,6 +213,7 @@ function render(v) {
   $('waiting').hidden = !waiting;
   $('connected').hidden = waiting;
   $('reset').hidden = !host;
+  $('leave').hidden = host;
   $('reset').classList.toggle('danger', !waiting || !!(v.items.length || cursor));
   $('reset').querySelector('span').textContent = waiting
     ? (v.items.length || cursor ? '清空记录并换码' : '更换配对码')
@@ -221,6 +227,7 @@ function render(v) {
     $('code').textContent = formatted;
     $('mobileSummary').textContent = '码 ' + formatted;
     statusText('等待配对');
+    if (!fresh && lastWaiting === false) toast('对方已断开连接，配对码已更新');
   } else {
     $('finder').close();
     rawCode = '';
@@ -257,7 +264,11 @@ async function sync() {
   if (pending) await pending;
   if (pending) return;
   clearTimeout(timer);
-  pending = api('state?after=' + cursor + '&epoch=' + epoch).then(render).catch(err => {
+  const mySeq = syncSeq;
+  pending = api('state?after=' + cursor + '&epoch=' + epoch).then(v => {
+    if (mySeq === syncSeq) render(v);
+  }).catch(err => {
+    if (mySeq !== syncSeq) return;
     if (err.status === 401) login(epoch ? '上次连接已结束，请输入新的配对码' : '');
     else {
       statusText('正在重连', 'off');
@@ -265,7 +276,7 @@ async function sync() {
     }
   }).finally(() => {
     pending = null;
-    if ($('login').hidden) timer = setTimeout(sync, document.hidden ? 3500 : 1000);
+    if (mySeq === syncSeq && $('login').hidden) timer = setTimeout(sync, document.hidden ? 3500 : 1000);
   });
   return pending;
 }
@@ -312,6 +323,24 @@ $('reset').onclick = async () => {
   if (!confirm('更换配对码会断开对方，清空本次文字和临时文件。已下载的文件会保留。确定继续吗？')) return;
   try { await api('reset', ''); await sync(); }
   catch (err) { toast(err.message); }
+};
+$('leave').onclick = async () => {
+  const msg = xhr
+    ? '当前有文件正在发送，断开会中断传输。确定断开连接吗？'
+    : '确定断开与当前主机的连接吗？主机上已收到的记录会保留。';
+  if (!confirm(msg)) return;
+  $('leave').disabled = true;
+  queue.length = 0;
+  xhr?.abort();
+  try {
+    await api('leave', '');
+  } catch {
+    // Host may already be offline; still exit locally so the guest isn't trapped.
+  } finally {
+    $('leave').disabled = false;
+  }
+  login();
+  toast('已断开连接');
 };
 $('message').oninput = () => {
   $('send').disabled = !$('message').value.trim();
@@ -448,16 +477,38 @@ async function findPeers() {
     $('refresh').disabled = false;
   }
 }
+function parseLanAddress(raw) {
+  const match = raw.trim().match(/^(?:http:\/\/)?(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?::(\d{1,5}))?\/?$/i);
+  if (!match) return '';
+  const ip = match[1].split('.').map(Number);
+  const port = Number(match[2] || 8731);
+  const lan = ip[0] === 10 || ip[0] === 172 && ip[1] >= 16 && ip[1] <= 31 || ip[0] === 192 && ip[1] === 168;
+  return lan && ip.every(n => n <= 255) && port > 0 && port <= 65535 ? 'http://' + ip.join('.') + ':' + port : '';
+}
 $('manual').onsubmit = e => {
   e.preventDefault();
-  const match = $('address').value.trim().match(/^(?:http:\/\/)?(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})(?::(\d{1,5}))?\/?$/i);
-  if (match) {
-    const ip = match[1].split('.').map(Number);
-    const port = Number(match[2] || 8731);
-    const lan = ip[0] === 10 || ip[0] === 172 && ip[1] >= 16 && ip[1] <= 31 || ip[0] === 192 && ip[1] === 168;
-    if (lan && ip.every(n => n <= 255) && port > 0 && port <= 65535) return visit('http://' + ip.join('.') + ':' + port);
-  }
+  const url = parseLanAddress($('address').value);
+  if (url) return visit(url);
   $('addrError').textContent = '请填写主机显示的局域网地址和端口';
+};
+$('switchHost').onclick = () => {
+  const opening = $('switchForm').hidden;
+  $('switchForm').hidden = !opening;
+  $('switchError').textContent = '';
+  if (opening) {
+    $('switchAddr').value = location.host;
+    $('switchAddr').focus();
+    $('switchAddr').select();
+  }
+};
+$('switchForm').onsubmit = e => {
+  e.preventDefault();
+  const url = parseLanAddress($('switchAddr').value);
+  if (!url) {
+    $('switchError').textContent = '请填写有效的局域网地址和端口（如 192.168.1.8:8731）';
+    return;
+  }
+  location.assign(url);
 };
 $('find').onclick = () => {
   $('addrError').textContent = '';

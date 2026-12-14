@@ -58,14 +58,24 @@ type room struct {
 	until                       time.Time
 	items                       []entry
 	used, reserved              int64
-	uploads                     map[*http.ResponseController]struct{}
+	uploads                     map[*http.ResponseController]string
 }
 
 func newRoom(addresses []string) *room {
 	s := &room{secret: rand.Text(), cookie: "lanpair_" + rand.Text(), addresses: addresses,
-		uploads: make(map[*http.ResponseController]struct{})}
+		uploads: make(map[*http.ResponseController]string)}
 	s.clear()
 	return s
+}
+
+func (s *room) rotateCode() {
+	for old := s.code; old == s.code; {
+		n, err := rand.Int(rand.Reader, big.NewInt(1000000))
+		if err != nil {
+			panic(err)
+		}
+		s.code = fmt.Sprintf("%06d", n.Int64())
+	}
 }
 
 // clear is called under the session lock, or before serving starts.
@@ -86,13 +96,21 @@ func (s *room) clear() {
 	s.guestSeen = time.Time{}
 	s.failures = 0
 	s.until = time.Time{}
-	for old := s.code; old == s.code; {
-		n, err := rand.Int(rand.Reader, big.NewInt(1000000))
-		if err != nil {
-			panic(err)
+	s.rotateCode()
+}
+
+// leave disconnects the current guest while preserving host records and rotating the pairing code.
+func (s *room) leave() {
+	for active, who := range s.uploads {
+		if who == "guest" {
+			active.SetReadDeadline(time.Now())
 		}
-		s.code = fmt.Sprintf("%06d", n.Int64())
 	}
+	s.guest, s.guestIP = "", ""
+	s.guestSeen = time.Time{}
+	s.failures = 0
+	s.until = time.Time{}
+	s.rotateCode()
 }
 
 func respond(w http.ResponseWriter, v any) {
@@ -234,6 +252,13 @@ func (s *room) serve(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "会话已更换，请重新发送", 409)
 		return
 	}
+	if role == "guest" && path == "/api/leave" {
+		s.leave()
+		s.mu.Unlock()
+		http.SetCookie(w, &http.Cookie{Name: s.cookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, SameSite: http.SameSiteStrictMode})
+		w.WriteHeader(200)
+		return
+	}
 	if role == "host" {
 		switch path {
 		case "/api/reset":
@@ -253,7 +278,7 @@ func (s *room) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if path != "/api/message" && path != "/api/file" {
 		s.mu.Unlock()
-		http.Error(w, "此操作仅限主机", 403)
+		http.Error(w, "请求操作不允许", 403)
 		return
 	}
 	if len(s.items)+len(s.uploads) >= maxItems {
@@ -278,9 +303,10 @@ func (s *room) serve(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	active := http.NewResponseController(w)
-	s.uploads[active] = struct{}{}
+	s.uploads[active] = role
 	s.reserved += e.Size
 	epoch := s.epoch
+	guestToken := s.guest
 	s.mu.Unlock()
 
 	// Never hold the room lock across a network or disk read.
@@ -288,7 +314,7 @@ func (s *room) serve(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	delete(s.uploads, active)
 	s.reserved -= e.Size
-	if epoch != s.epoch {
+	if epoch != s.epoch || (role == "guest" && s.guest != guestToken) {
 		status, msg = 409, "会话已更换，请重新发送"
 	}
 	if status == 200 {

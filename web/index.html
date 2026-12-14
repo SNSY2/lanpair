@@ -28,6 +28,7 @@
  <symbol id="network" viewBox="0 0 24 24"><path d="M2.5 8.5q9.5-8 19 0M5.5 12.5q6.5-5.5 13 0m-9.5 4q3-3 6 0m-3 3.5h.01"/></symbol>
  <symbol id="chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
  <symbol id="link" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l2.6-2.6a4.5 4.5 0 0 0-6.4-6.4L11 6.5M14 10a4.5 4.5 0 0 0-6.4 0L5 12.6a4.5 4.5 0 0 0 6.4 6.4L13 17.5"/></symbol>
+ <symbol id="logout" viewBox="0 0 24 24"><path d="M9.5 4.5h-3a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3M15.5 16.5 20 12l-4.5-4.5M20 12H9.5"/></symbol>
 </svg>
 
 <div class="shell">
@@ -59,9 +60,19 @@
     <button type="submit" class="btnPrimary" id="join">配对并连接</button>
    </form>
    <div class="loginHost">
-    <svg aria-hidden="true"><use href="#monitor"/></svg>
-    <span id="target" class="mono"></span>
+    <div class="loginHostInfo">
+     <svg aria-hidden="true"><use href="#monitor"/></svg>
+     <span id="target" class="mono"></span>
+    </div>
+    <button type="button" id="switchHost" class="inlineAction">切换地址</button>
    </div>
+   <form id="switchForm" class="switchForm" hidden>
+    <div class="manualRow">
+     <input id="switchAddr" class="mono" placeholder="192.168.1.8:8731" autocomplete="off" aria-label="目标主机地址" required>
+     <button type="submit" class="btnOutline">打开</button>
+    </div>
+    <p id="switchError" class="errorMsg" role="alert"></p>
+   </form>
   </section>
 
   <div id="workspace" class="workspace" hidden>
@@ -118,6 +129,7 @@
 
      <div id="railFoot" class="railFoot">
       <button type="button" id="reset" class="btnQuiet fullWidth"><svg><use href="#reset-icon"/></svg><span>更换配对码</span></button>
+      <button type="button" id="leave" class="btnQuiet danger fullWidth" hidden><svg><use href="#logout"/></svg><span>断开连接</span></button>
      </div>
     </div>
    </aside>
